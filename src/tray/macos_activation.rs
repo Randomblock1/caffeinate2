@@ -274,23 +274,28 @@ pub fn pump_event_loop(timeout: Option<std::time::Duration>) {
     let Some(mtm) = MainThreadMarker::new() else {
         return;
     };
-    let app = NSApplication::sharedApplication(mtm);
-    let deadline = timeout.map_or_else(NSDate::distantFuture, |timeout| {
-        NSDate::now().dateByAddingTimeInterval(timeout.as_secs_f64())
-    });
-    let drain = NSDate::distantPast();
-    // SAFETY: reading the extern static `NSDefaultRunLoopMode`, an immutable
-    // Foundation constant (`&'static NSRunLoopMode`) that nothing writes.
-    let mode = unsafe { NSDefaultRunLoopMode };
+    // Callers pump from outside the main loop's pool too (startup, and the
+    // repaint nudges in the menu handlers), so the pump drains its own: the
+    // dequeued events and the dates below are all autoreleased.
+    objc2::rc::autoreleasepool(|_| {
+        let app = NSApplication::sharedApplication(mtm);
+        let deadline = timeout.map_or_else(NSDate::distantFuture, |timeout| {
+            NSDate::now().dateByAddingTimeInterval(timeout.as_secs_f64())
+        });
+        let drain = NSDate::distantPast();
+        // SAFETY: reading the extern static `NSDefaultRunLoopMode`, an immutable
+        // Foundation constant (`&'static NSRunLoopMode`) that nothing writes.
+        let mode = unsafe { NSDefaultRunLoopMode };
 
-    let mut wait_until = &*deadline;
-    while let Some(event) = app.nextEventMatchingMask_untilDate_inMode_dequeue(
-        NSEventMask::Any,
-        Some(wait_until),
-        mode,
-        true,
-    ) {
-        app.sendEvent(&event);
-        wait_until = &drain;
-    }
+        let mut wait_until = &*deadline;
+        while let Some(event) = app.nextEventMatchingMask_untilDate_inMode_dequeue(
+            NSEventMask::Any,
+            Some(wait_until),
+            mode,
+            true,
+        ) {
+            app.sendEvent(&event);
+            wait_until = &drain;
+        }
+    });
 }

@@ -249,132 +249,142 @@ pub fn run() -> Result<(), TrayError> {
             break 'main;
         }
 
-        poll_pending_enable(&mut state, &tray, &handles);
-        poll_pending_install(&mut state, &tray, &handles);
+        // This loop replaces `NSApplication::run`, which would otherwise drain
+        // an autorelease pool once per event. Without a pool here, every
+        // autoreleased AppKit object from each iteration (events, dates, menu
+        // and tooltip strings) lives until the process exits.
+        let quit = objc2::rc::autoreleasepool(|_| {
+            poll_pending_enable(&mut state, &tray, &handles);
+            poll_pending_install(&mut state, &tray, &handles);
 
-        if poll_stop_conditions(&mut state) {
-            state.set_icon(&tray);
-        } else if state.is_on() || state.is_enabling() || state.is_installing() {
-            state.update_tooltip(&tray);
-        }
-
-        while let Ok(event) = menu_events.try_recv() {
-            if event.id == handles.wait_for_apps_id {
-                if let Some(window) = wait_window.as_ref() {
-                    window.bring_to_front();
-                } else {
-                    let selected = state.menu_snapshot().wait_for_apps;
-                    wait_window = Some(wait_window::open(mtm, &selected, wait_tx.clone()));
-                }
-                continue;
+            if poll_stop_conditions(&mut state) {
+                state.set_icon(&tray);
+            } else if state.is_on() || state.is_enabling() || state.is_installing() {
+                state.update_tooltip(&tray);
             }
 
-            match handle_menu_event(&event.id, &handles, &mut state, &tray) {
-                MenuAction::Quit => break 'main,
-                MenuAction::Handled | MenuAction::Unhandled => {}
-            }
-        }
-
-        // Apply the picker's result once it closes (see `wait_tx` above).
-        while let Ok(msg) = wait_rx.try_recv() {
-            match msg {
-                WaitWindowMsg::Apply(targets) => {
-                    if let Err(e) = state.set_wait_for_apps(targets) {
-                        eprintln!("{e}");
-                        // The picker window has already closed and the menu
-                        // reverts to the old selection on rebuild — without
-                        // this the user's choice vanishes with no visible
-                        // explanation (under the LaunchAgent, launchd
-                        // discards stderr).
-                        state.show_error_tooltip(&tray, &e.to_string());
-                    } else if state.is_on() {
-                        state.invalidate_tooltip();
-                        state.update_tooltip(&tray);
+            while let Ok(event) = menu_events.try_recv() {
+                if event.id == handles.wait_for_apps_id {
+                    if let Some(window) = wait_window.as_ref() {
+                        window.bring_to_front();
+                    } else {
+                        let selected = state.menu_snapshot().wait_for_apps;
+                        wait_window = Some(wait_window::open(mtm, &selected, wait_tx.clone()));
                     }
-                    // Rebuild so the "(N selected)" label updates.
-                    handles = install_menu(&tray, &state.menu_snapshot());
-                }
-                // Cancel: discard without touching config; the run loop only
-                // needs to drop its handle so the window can be reopened.
-                WaitWindowMsg::Cancel => {}
-            }
-            wait_window = None;
-        }
-
-        while let Ok(event) = tray_events.try_recv() {
-            // Toggle on mouse-down: native menu bar items respond at press
-            // time, so waiting for mouse-up reads as lag.
-            if let TrayIconEvent::Click {
-                button: tray_icon::MouseButton::Left,
-                button_state: tray_icon::MouseButtonState::Down,
-                ..
-            } = event
-            {
-                // While the watcher is upgrading someone else's assertion, "off"
-                // is ambiguous — ask instead of toggling. An upgrade with no
-                // named holder has nothing to ask about, so it keeps toggling.
-                let upgraded_apps = state.upgrading_apps();
-                if state.is_upgrading() && !upgraded_apps.is_empty() {
-                    handle_upgrade_click(mtm, &mut state, &tray, &upgraded_apps);
                     continue;
                 }
-                // The immediate paint must show where the click is taking the
-                // session: in particular, a click that cancels an in-flight
-                // enable means OFF, so painting `is_enabling()` as on would
-                // flash the wrong state.
-                let turning_on = !state.is_on() && !state.is_enabling();
-                state.show_icon_state(&tray, turning_on);
-                if turning_on && state.modes().contains(&SleepMode::Entirely) {
-                    let _ = tray.set_tooltip(Some("caffeinate2 (enabling Entirely mode…)"));
-                    state.invalidate_tooltip();
+
+                match handle_menu_event(&event.id, &handles, &mut state, &tray) {
+                    MenuAction::Quit => return true,
+                    MenuAction::Handled | MenuAction::Unhandled => {}
                 }
-                crate::tray::macos_activation::pump_event_loop(Some(Duration::from_millis(1)));
-                state.toggle();
-                state.set_icon(&tray);
             }
-        }
 
-        if let Some(window) = wait_window.as_ref() {
-            window.poll_debounce();
-        }
+            // Apply the picker's result once it closes (see `wait_tx` above).
+            while let Ok(msg) = wait_rx.try_recv() {
+                match msg {
+                    WaitWindowMsg::Apply(targets) => {
+                        if let Err(e) = state.set_wait_for_apps(targets) {
+                            eprintln!("{e}");
+                            // The picker window has already closed and the menu
+                            // reverts to the old selection on rebuild — without
+                            // this the user's choice vanishes with no visible
+                            // explanation (under the LaunchAgent, launchd
+                            // discards stderr).
+                            state.show_error_tooltip(&tray, &e.to_string());
+                        } else if state.is_on() {
+                            state.invalidate_tooltip();
+                            state.update_tooltip(&tray);
+                        }
+                        // Rebuild so the "(N selected)" label updates.
+                        handles = install_menu(&tray, &state.menu_snapshot());
+                    }
+                    // Cancel: discard without touching config; the run loop only
+                    // needs to drop its handle so the window can be reopened.
+                    WaitWindowMsg::Cancel => {}
+                }
+                wait_window = None;
+            }
 
-        // App launch/quit wakes the loop (so `check_app_watch` runs promptly).
-        // If the picker is open, re-scan its list so newly launched or quit
-        // programs appear/disappear live.
-        if workspace_dirty.swap(false, Ordering::Relaxed)
-            && let Some(window) = wait_window.as_ref()
-        {
-            window.refresh();
-        }
+            while let Ok(event) = tray_events.try_recv() {
+                // Toggle on mouse-down: native menu bar items respond at press
+                // time, so waiting for mouse-up reads as lag.
+                if let TrayIconEvent::Click {
+                    button: tray_icon::MouseButton::Left,
+                    button_state: tray_icon::MouseButtonState::Down,
+                    ..
+                } = event
+                {
+                    // While the watcher is upgrading someone else's assertion, "off"
+                    // is ambiguous — ask instead of toggling. An upgrade with no
+                    // named holder has nothing to ask about, so it keeps toggling.
+                    let upgraded_apps = state.upgrading_apps();
+                    if state.is_upgrading() && !upgraded_apps.is_empty() {
+                        handle_upgrade_click(mtm, &mut state, &tray, &upgraded_apps);
+                        continue;
+                    }
+                    // The immediate paint must show where the click is taking the
+                    // session: in particular, a click that cancels an in-flight
+                    // enable means OFF, so painting `is_enabling()` as on would
+                    // flash the wrong state.
+                    let turning_on = !state.is_on() && !state.is_enabling();
+                    state.show_icon_state(&tray, turning_on);
+                    if turning_on && state.modes().contains(&SleepMode::Entirely) {
+                        let _ = tray.set_tooltip(Some("caffeinate2 (enabling Entirely mode…)"));
+                        state.invalidate_tooltip();
+                    }
+                    crate::tray::macos_activation::pump_event_loop(Some(Duration::from_millis(1)));
+                    state.toggle();
+                    state.set_icon(&tray);
+                }
+            }
 
-        while let Ok(holders) = holder_updates.try_recv() {
-            state.set_helper_holders(holders);
-        }
+            if let Some(window) = wait_window.as_ref() {
+                window.poll_debounce();
+            }
 
-        // The watcher changes the menu's structure (the "Upgrading…" entries)
-        // outside of any user action, and so does the holder poller; rebuild
-        // when either flags a change.
-        if state.take_menu_dirty() {
-            handles = install_menu(&tray, &state.menu_snapshot());
-        }
+            // App launch/quit wakes the loop (so `check_app_watch` runs promptly).
+            // If the picker is open, re-scan its list so newly launched or quit
+            // programs appear/disappear live.
+            if workspace_dirty.swap(false, Ordering::Relaxed)
+                && let Some(window) = wait_window.as_ref()
+            {
+                window.refresh();
+            }
 
-        // Pending picker work must wake the loop within its own debounce window
-        // so `poll_debounce` can fire; otherwise an idle `pump_timeout()` (None)
-        // would block until some unrelated event arrives and the list would
-        // never update after the user stops typing (or after a launch burst).
-        let mut pump_timeout = state.pump_timeout();
-        if let Some(pending) = wait_window.as_ref().and_then(WaitWindow::pending_timeout) {
-            pump_timeout = Some(pump_timeout.map_or(pending, |timeout| timeout.min(pending)));
+            while let Ok(holders) = holder_updates.try_recv() {
+                state.set_helper_holders(holders);
+            }
+
+            // The watcher changes the menu's structure (the "Upgrading…" entries)
+            // outside of any user action, and so does the holder poller; rebuild
+            // when either flags a change.
+            if state.take_menu_dirty() {
+                handles = install_menu(&tray, &state.menu_snapshot());
+            }
+
+            // Pending picker work must wake the loop within its own debounce window
+            // so `poll_debounce` can fire; otherwise an idle `pump_timeout()` (None)
+            // would block until some unrelated event arrives and the list would
+            // never update after the user stops typing (or after a launch burst).
+            let mut pump_timeout = state.pump_timeout();
+            if let Some(pending) = wait_window.as_ref().and_then(WaitWindow::pending_timeout) {
+                pump_timeout = Some(pump_timeout.map_or(pending, |timeout| timeout.min(pending)));
+            }
+            // Never block the pump indefinitely. The SIGINT/SIGTERM handler runs off
+            // the main thread, where `wake_event_loop` can only nudge the run loop
+            // (it cannot post an NSEvent without a main-thread marker), so a fully
+            // blocked `nextEventMatchingMask` would miss shutdown until some
+            // unrelated event arrived. Capping the idle wait bounds shutdown latency
+            // without busy-looping; non-idle ticks (countdown, polling) already use
+            // shorter timeouts, so this only affects the otherwise-infinite case.
+            let pump_timeout = pump_timeout.unwrap_or(SHUTDOWN_POLL_INTERVAL);
+            crate::tray::macos_activation::pump_event_loop(Some(pump_timeout));
+            false
+        });
+        if quit {
+            break 'main;
         }
-        // Never block the pump indefinitely. The SIGINT/SIGTERM handler runs off
-        // the main thread, where `wake_event_loop` can only nudge the run loop
-        // (it cannot post an NSEvent without a main-thread marker), so a fully
-        // blocked `nextEventMatchingMask` would miss shutdown until some
-        // unrelated event arrived. Capping the idle wait bounds shutdown latency
-        // without busy-looping; non-idle ticks (countdown, polling) already use
-        // shorter timeouts, so this only affects the otherwise-infinite case.
-        let pump_timeout = pump_timeout.unwrap_or(SHUTDOWN_POLL_INTERVAL);
-        crate::tray::macos_activation::pump_event_loop(Some(pump_timeout));
     }
 
     state.shutdown();
