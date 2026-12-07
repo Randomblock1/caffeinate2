@@ -1,0 +1,34 @@
+[package]
+name = "caffeinate2-helper"
+version.workspace = true
+description = "The root helper of caffeinate2, which keeps a Mac awake with its lid closed; install it with caff helper install"
+keywords = ["macos", "caffeinate", "sleep"]
+categories = ["os::macos-apis"]
+include = ["src/**/*.rs", "LICENSE.txt", "Cargo.toml"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "caffeinate2-helper"
+path = "src/main.rs"
+doc = false
+
+[target.'cfg(target_os = "macos")'.dependencies]
+caffeinate2-sys.workspace = true
+caffeinate2-ipc.workspace = true
+libcaff.workspace = true
+libc.workspace = true
+plist.workspace = true               # the 0.9 removal reads 0.9's plist and dscl -plist output
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["registry"] }
+tracing-oslog.workspace = true
+
+[dev-dependencies]
+caffeinate2-test-support.workspace = true
+stateright.workspace = true
+
+[lints]
+workspace = true
