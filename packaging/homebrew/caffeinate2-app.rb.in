@@ -1,0 +1,44 @@
+cask "caffeinate2-app" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  # The same release tarball as the caffeinate2 formula; the app is one directory in it.
+  url "https://github.com/randomblock1/caffeinate2/releases/download/v#{version}/caffeinate2-v#{version}-aarch64-apple-darwin.tar.gz"
+  name "caffeinate2"
+  desc "Menu bar app that keeps a Mac awake, also with the lid closed"
+  homepage "https://github.com/randomblock1/caffeinate2"
+
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  depends_on arch: :arm64
+  depends_on macos: ">= :sequoia"
+
+  app "caffeinate2-v#{version}-aarch64-apple-darwin/caffeinate2.app"
+
+  # The app is signed ad hoc, not with a Developer ID, so Gatekeeper refuses to open a
+  # quarantined copy. The tarball's checksum (above) is what vouches for it.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args: ["-dr", "com.apple.quarantine", "#{appdir}/caffeinate2.app"]
+  end
+
+  uninstall quit: "com.randomblock1.caffeinate2"
+
+  zap trash: "~/Library/Application Support/caffeinate2"
+
+  caveats <<~EOS
+    Open caffeinate2 from Applications; it lives in the menu bar. Turn on
+    Start at Login from its menu.
+
+    Lid-Closed Mode needs a small root helper, which the app installs when you
+    first turn the mode on (one administrator prompt). Before uninstalling,
+    choose Uninstall Helper… from the menu, or run:
+      #{appdir}/caffeinate2.app/Contents/MacOS/caff helper uninstall
+
+    For the caff and caffeinate2 commands on your PATH:
+      brew install randomblock1/tap/caffeinate2
+  EOS
+end
