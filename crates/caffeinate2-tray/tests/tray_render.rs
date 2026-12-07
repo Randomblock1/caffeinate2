@@ -308,7 +308,7 @@ Keep Awake For ▸
 /// S-4: program rows: app icons, subtitles, the ignore submenu, and Ignored Programs (M5, M6).
 fn s4_program_rows_and_submenus(mtm: MainThreadMarker) {
     let mut m = started(
-        "[watch]\nenabled = true\n\n[[watch.ignore]]\nprogram = \"app:com.tinyspeck.slackmacgap\"\nname = \"Slack\"\nuntil = \"always\"\n",
+        "[watch]\nenabled = true\n\n[[watch.ignore]]\nprogram = \"app:com.apple.Safari\"\nname = \"Safari\"\nuntil = \"always\"\n",
         Verdict::Current,
         System::default(),
     );
@@ -337,7 +337,7 @@ claude ▸ » In Lid-Closed Mode · 1 h 10 min
 {icon} Codex ▸ » In Lid-Closed Mode · 1 h 9 min
 Ignored Programs ▸
   │ (H) Click to stop ignoring
-  │ {icon} Slack » Always ignored
+  │ {icon} Safari » Always ignored
 ";
     assert!(text.contains(want), "S-4: program rows\n{text}");
 }

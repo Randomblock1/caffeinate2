@@ -488,10 +488,11 @@ fn sleep_disabled() -> bool {
         .lines()
         .find_map(|l| l.trim().strip_prefix("SleepDisabled"))
         .map(str::trim);
+    // A Mac where the setting was never written (GitHub's macOS VMs) prints no line: off.
     match value {
         Some("1") => true,
-        Some("0") => false,
-        other => panic!("pmset -g has no SleepDisabled line: {other:?}"),
+        Some("0") | None => false,
+        other => panic!("pmset -g has an odd SleepDisabled line: {other:?}"),
     }
 }
 

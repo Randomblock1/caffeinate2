@@ -442,21 +442,32 @@ fn t_sig_08_dispositions_reach_the_command_as_inherited() {
     }
 }
 
-// Fds 3-5 that caff inherited reach the command, and none of caff's own.
-// cli_lid_closed.rs runs the same check under `-e` on every `cargo test`.
+// Fds 3-5 that caff inherited reach the command, and none of caff's own: the command sees the
+// fds the probe sees when the same shell runs it directly. The runner may leave fds of its own
+// open (GitHub's does), which both then inherit. cli_lid_closed.rs runs the same check under
+// `-e` on every `cargo test`, with every other fd closed first.
 #[test]
 #[ignore = "live: creates IOKit assertions"]
 fn t_fd_02_command_sees_the_callers_fds() {
-    let log = Log::new("fd02");
-    let status = Command::new("/bin/sh")
-        .arg("-c")
-        .arg("exec \"$0\" \"$@\" 3</dev/null 4</dev/null 5</dev/null")
-        .arg(CAFF)
-        .args(argv(&["-d", "--"], &log.probe(&["report"])))
-        .status()
-        .unwrap();
-    assert_eq!(status.code(), Some(0));
-    assert!(log.text().ends_with(" fds=0,1,2,3,4,5\n"), "{}", log.text());
+    let fds = |tag: &str, through_caff: bool| {
+        let log = Log::new(tag);
+        let probe = log.probe(&["report"]);
+        let mut sh = Command::new("/bin/sh");
+        sh.arg("-c")
+            .arg("exec \"$0\" \"$@\" 3</dev/null 4</dev/null 5</dev/null");
+        if through_caff {
+            sh.arg(CAFF).args(argv(&["-d", "--"], &probe));
+        } else {
+            sh.args(&probe);
+        }
+        assert_eq!(sh.status().unwrap().code(), Some(0), "{tag}");
+        let text = log.text();
+        text.rsplit_once(" fds=")
+            .map_or_else(|| text.clone(), |(_, f)| f.to_owned())
+    };
+    let direct = fds("fd02-direct", false);
+    assert!(direct.starts_with("0,1,2,3,4,5"), "{direct}");
+    assert_eq!(fds("fd02", true), direct);
 }
 
 #[test]
