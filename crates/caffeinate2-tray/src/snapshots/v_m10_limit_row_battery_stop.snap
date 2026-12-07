@@ -1,0 +1,34 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-outline + amber dot
+title: ""
+tooltip: caffeinate2: Mac sleeps normally. Needs attention. Click to keep awake
+
+(H) Mac sleeps normally
+⚠ Resume Lid-Closed Mode
+  » Lid-Closed Mode stops at 20% on battery
+───
+Keep Awake
+  » Until you stop it
+Keep Awake For                                ▸
+───
+[ ] Keep Screen On
+[ ] Lid-Closed Mode
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+───
+(H) App Watcher
+[x] Watch Active Apps
+      » Apps keeping your Mac awake get Lid-Closed Mode
+claude                                        ▸
+  » Stopped · low battery
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu
+[ ] Click Also Stops Programs
+      » Clicking the icon ignores programs this time
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q

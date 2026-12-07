@@ -1,0 +1,14 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+(H) Also Keeping Awake
+make test                                     ▸
+  » PID 4242 · 10 min left · Lid-Closed Mode
+    │ Stop Session
+caff session 2                                ▸
+  » PID 5151 · 1 h left
+cargo  (disabled)
+  » PID 777 · 25 min left · Lid-Closed Mode
+caff  (disabled)
+  » PID 999 · until stopped · Lid-Closed Mode

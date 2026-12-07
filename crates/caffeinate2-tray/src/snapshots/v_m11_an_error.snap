@@ -1,0 +1,31 @@
+---
+source: crates/caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-filled + red dot
+title: ""
+tooltip: caffeinate2: Keeping your Mac awake. Needs attention. Click to stop
+
+(H) Keeping your Mac awake
+⚠ Couldn't Keep the Screen On
+  » kIOReturnNotPrivileged (0xe00002c1) · Click to dismiss
+───
+Stop Keeping Awake
+  » On since 14:05
+Change Time                                   ▸
+───
+[x] Keep Screen On
+[ ] Lid-Closed Mode
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+───
+(H) App Watcher
+[ ] Watch Active Apps
+      » Apps keeping your Mac awake get Lid-Closed Mode
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q
+  » Your Mac can sleep again

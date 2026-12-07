@@ -1,0 +1,43 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-outline + red dot
+title: ""
+tooltip: caffeinate2: Mac sleeps normally. Needs attention. Click to keep awake
+
+(H) Mac sleeps normally
+⚠ Settings File Has an Error
+  » Line 4: expected true or false. Using your last good settings.
+───
+Keep Awake
+  » Until you stop it
+Keep Awake For                                ▸
+───
+[ ] Keep Screen On  (disabled)
+      » Fix the settings file to change this
+[ ] Lid-Closed Mode  (disabled)
+      » Fix the settings file to change this
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+    │ [ ] Keep Screen Unlocked  (disabled)
+    │       » Fix the settings file to change this
+    │ [ ] Only When Plugged In  (disabled)
+    │       » Fix the settings file to change this
+    │ [ ] Keep Disks Spinning  (disabled)
+    │       » Fix the settings file to change this
+    │ ───
+    │ Open Settings File
+    │ Uninstall Helper…
+    │   » Removes Lid-Closed Mode's helper. Asks for your password.
+───
+(H) App Watcher
+[ ] Watch Active Apps  (disabled)
+      » Fix the settings file to change this
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu  (disabled)
+      » Fix the settings file to change this
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q

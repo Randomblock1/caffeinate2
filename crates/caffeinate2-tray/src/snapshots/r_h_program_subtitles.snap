@@ -1,0 +1,22 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+hold Active            » In Lid-Closed Mode · 1 h 10 min
+hold Connecting        » Starting Lid-Closed Mode…
+hold Reconnecting      » Reconnecting to the helper…
+hold Paused            » Paused · low battery
+hold Paused            » Paused · too hot
+stopped                » Stopped · low battery
+stopped                » Stopped · too hot
+stopped                » Stopped · sleep was turned back on
+stopped                » Stopped · helper error
+not seen last poll     » Finished · Lid-Closed Mode ends in a few seconds
+verdict not usable     » Needs the helper for Lid-Closed Mode
+verdict not usable     » Needs the helper for Lid-Closed Mode
+verdict not usable     » Waiting for the helper
+verdict not usable     » Needs an administrator account
+wanted, not open       » Waiting for Lid-Closed Mode
+ignored this time      » Ignored this time
+ignored until          » Ignored until 15:05
+ignored always         » Always ignored

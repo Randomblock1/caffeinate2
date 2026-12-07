@@ -1,0 +1,11 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+(H) App Watcher
+[ ] Watch Active Apps
+      » Apps keeping your Mac awake get Lid-Closed Mode
+{icon} Music  (disabled)
+  » Keeping your Mac awake
+claude  (disabled)
+  » Keeping your Mac awake

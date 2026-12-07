@@ -1,0 +1,29 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-outline
+title: ""
+tooltip: caffeinate2: Mac sleeps normally. Click to keep awake
+
+(H) Mac sleeps normally
+───
+Keep Awake
+  » Until you stop it
+Keep Awake For                                ▸
+───
+[ ] Keep Screen On
+[ ] Lid-Closed Mode
+      » Needs the helper
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+───
+(H) App Watcher
+[ ] Watch Active Apps
+      » Apps keeping your Mac awake get Lid-Closed Mode
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q

@@ -1,0 +1,30 @@
+---
+source: crates/caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-filled + red dot
+title: ""
+tooltip: caffeinate2: Sleep is turned off outside caffeinate2. Needs attention. Click to keep awake
+
+(H) Sleep is turned off outside caffeinate2
+⚠ Your Mac Won't Sleep, Even With the Lid Closed
+  » Set by pmset or another app. Click to copy the command that undoes it
+───
+Keep Awake
+  » Until you stop it
+Keep Awake For                                ▸
+───
+[ ] Keep Screen On
+[ ] Lid-Closed Mode
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+───
+(H) App Watcher
+[ ] Watch Active Apps
+      » Apps keeping your Mac awake get Lid-Closed Mode
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q

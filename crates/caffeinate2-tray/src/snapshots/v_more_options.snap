@@ -1,0 +1,14 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+[ ] Keep Screen Unlocked
+      » Acts as if you're using the Mac
+[ ] Only When Plugged In
+      » On battery, your Mac sleeps normally
+[x] Keep Disks Spinning
+      » Rarely needed with SSDs
+───
+Open Settings File
+Uninstall Helper…
+  » Removes Lid-Closed Mode's helper. Asks for your password.

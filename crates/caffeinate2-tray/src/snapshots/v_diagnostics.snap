@@ -1,0 +1,32 @@
+---
+source: crates/caffeinate2-tray/src/core/tests/view.rs
+assertion_line: 20
+expression: text
+---
+caffeinate2 1.0.0
+Build: <build>
+macOS: Version 26.2 (Build 25C56)
+Helper: not asked yet
+Status: Mac sleeps normally
+Session: off
+Options: Lid-Closed Mode off, App Watcher off, Keep Screen On off, Keep Screen Unlocked off, Only When Plugged In off, Keep Disks Spinning off
+Limits: battery floor 15%, Sleep When Hot on, Auto-Resume on
+Holds: none
+Power: on power, heat unknown, lid open
+Sleep: allowed
+Settings: /Users/u/Library/Application Support/caffeinate2/config.toml (ok)
+Errors: none
+
+caffeinate2 1.0.0
+Build: <build>
+macOS: Version 26.2 (Build 25C56)
+Helper: Current, 2 holds
+Status: Keeping your Mac awake, even with the lid closed
+Session: on until 15:05
+Options: Lid-Closed Mode on, App Watcher on, Keep Screen On on, Keep Screen Unlocked off, Only When Plugged In off, Keep Disks Spinning off
+Limits: battery floor 20%, Sleep When Hot on, Auto-Resume on
+Holds: your session active; cmd:claude paused (Thermal)
+Power: on battery, 64%, heat heavy, lid closed
+Sleep: turned off by the helper
+Settings: /Users/u/Library/Application Support/caffeinate2/config.toml (ok)
+Errors: none

@@ -1,0 +1,32 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-outline + amber dot
+title: ""
+tooltip: caffeinate2: Mac sleeps normally. Needs attention. Click to keep awake
+
+(H) Mac sleeps normally
+⚠ Settings File Has a Bad Value
+  » lid_closed.battery_floor: expected a whole number from 1 to 100, or "off". Using the default.
+⚠ Settings File Has Unknown Settings
+  » Ignoring: ignored_apps
+───
+Keep Awake
+  » Until you stop it
+Keep Awake For                                ▸
+───
+[ ] Keep Screen On
+[ ] Lid-Closed Mode
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+───
+(H) App Watcher
+[ ] Watch Active Apps
+      » Apps keeping your Mac awake get Lid-Closed Mode
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q

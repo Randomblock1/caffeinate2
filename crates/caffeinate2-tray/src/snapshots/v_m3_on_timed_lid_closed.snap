@@ -1,0 +1,29 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-filled
+title: "42m"
+tooltip: caffeinate2: Keeping your Mac awake, even with the lid closed. Click to stop
+
+(H) Keeping your Mac awake, even with the lid closed
+───
+Stop Keeping Awake
+  » 42 min left, until 15:30
+Change Time                                   ▸
+───
+[ ] Keep Screen On
+[x] Lid-Closed Mode
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+───
+(H) App Watcher
+[ ] Watch Active Apps
+      » Apps keeping your Mac awake get Lid-Closed Mode
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q
+  » Your Mac can sleep again

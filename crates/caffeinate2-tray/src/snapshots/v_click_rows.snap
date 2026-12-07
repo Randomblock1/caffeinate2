@@ -1,0 +1,13 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+[ ] Start at Login
+[ ] Left-Click Opens Menu
+[x] Click Also Stops Programs
+      » Clicking the icon ignores programs this time
+
+[ ] Start at Login
+[x] Left-Click Opens Menu
+[x] Click Also Stops Programs  (disabled)
+      » A left click opens the menu

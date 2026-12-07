@@ -1,0 +1,52 @@
+---
+source: caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-filled + red dot
+title: ""
+tooltip: caffeinate2: Mac sleeps normally. Needs attention. Click to keep awake
+
+(H) Mac sleeps normally
+⚠ Settings File Has an Error
+  » bad. Using your last good settings.
+───
+Keep Awake
+  » Until you stop it
+Keep Awake For                                ▸
+───
+[ ] Keep Screen On  (disabled)
+      » Fix the settings file to change this
+[ ] Lid-Closed Mode  (disabled)
+      » Fix the settings file to change this
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+───
+(H) App Watcher
+[x] Watch Active Apps  (disabled)
+      » Fix the settings file to change this
+claude                                        ▸
+  » In Lid-Closed Mode · 25 min
+    │ (H) Ignore
+    │ This Time
+    │ For 1 Hour  (disabled)
+    │   » Fix the settings file to change this
+    │ For 8 Hours  (disabled)
+    │   » Fix the settings file to change this
+    │ Always  (disabled)
+    │   » Fix the settings file to change this
+{icon} Spotify                                ▸
+  » Ignored until 21:30
+    │ Stop Ignoring  (disabled)
+    │   » Fix the settings file to change this
+    │ Always Ignore  (disabled)
+    │   » Fix the settings file to change this
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu  (disabled)
+      » Fix the settings file to change this
+[ ] Click Also Stops Programs  (disabled)
+      » Fix the settings file to change this
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q
+  » Your Mac can sleep again

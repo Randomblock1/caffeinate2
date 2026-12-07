@@ -1,0 +1,63 @@
+---
+source: crates/caffeinate2-tray/src/core/tests/view.rs
+assertion_line: 20
+expression: text
+---
+(H) Battery Floor
+[ ] Off
+[ ] 10%
+[x] 15%
+[ ] 20%
+[ ] 30%
+Custom…
+───
+[x] Sleep When Hot
+      » Stops at macOS's top heat level so the Mac can sleep
+[x] Auto-Resume
+      » After a battery or heat stop, resumes once allowed
+
+(H) Battery Floor
+[ ] Off
+[ ] 10%
+[ ] 15%
+[ ] 20%
+[x] 25%
+[ ] 30%
+Custom…
+───
+[ ] Sleep When Hot
+      » Stops at macOS's top heat level so the Mac can sleep
+[x] Auto-Resume
+      » After a battery or heat stop, resumes once allowed
+
+(H) Battery Floor
+[x] Off
+[ ] 10%
+[ ] 15%
+[ ] 20%
+[ ] 30%
+Custom…
+───
+[x] Sleep When Hot
+      » Stops at macOS's top heat level so the Mac can sleep
+[x] Auto-Resume
+      » After a battery or heat stop, resumes once allowed
+
+(H) Battery Floor
+[ ] Off  (disabled)
+      » Fix the settings file to change this
+[ ] 10%  (disabled)
+      » Fix the settings file to change this
+[x] 15%  (disabled)
+      » Fix the settings file to change this
+[ ] 20%  (disabled)
+      » Fix the settings file to change this
+[ ] 30%  (disabled)
+      » Fix the settings file to change this
+Custom…  (disabled)
+  » Fix the settings file to change this
+───
+[x] Sleep When Hot  (disabled)
+      » Fix the settings file to change this
+[x] Auto-Resume  (disabled)
+      » Fix the settings file to change this

@@ -1,0 +1,41 @@
+---
+source: crates/caffeinate2-tray/src/core/tests/view.rs
+expression: text
+---
+icon: cup-filled
+title: ""
+tooltip: caffeinate2: Programs can run with the lid closed. Click to keep awake
+
+(H) Programs can run with the lid closed
+───
+Keep Awake
+  » Until you stop it
+Keep Awake For                                ▸
+───
+[ ] Keep Screen On
+[ ] Lid-Closed Mode
+Lid-Closed Safety                             ▸
+More Options                                  ▸
+───
+(H) App Watcher
+[x] Watch Active Apps
+      » Apps keeping your Mac awake get Lid-Closed Mode
+claude                                        ▸
+  » In Lid-Closed Mode · 1 h 10 min
+{icon} Google Chrome                          ▸
+  » Ignored until 21:30
+    │ Stop Ignoring
+    │ Always Ignore
+Ignored Programs                              ▸
+    │ (H) Click to stop ignoring
+    │ {icon} Slack
+    │   » Always ignored
+───
+[ ] Start at Login
+[ ] Left-Click Opens Menu
+[ ] Click Also Stops Programs
+      » Clicking the icon ignores programs this time
+───
+About caffeinate2 1.0.0
+Quit caffeinate2                             ⌘Q
+  » Your Mac can sleep again
