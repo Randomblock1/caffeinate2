@@ -1,0 +1,42 @@
+# Files allowed to contain unsafe code. scripts/check-unsafe.sh fails CI when the .rs files
+# under crates/ that opt in with an unsafe_code allow or expect attribute differ from this list,
+# or when the list is out of order. Adding a file needs a reviewer's sign-off in the PR. Paths
+# are relative to crates/, one per line, in C-locale order (LC_ALL=C sort); lines starting with
+# # and blank lines are ignored.
+#
+# The two bins and the tests' probe utility are here for `#[unsafe(no_mangle)] extern "C" fn
+# main`, which the unsafe_code lint counts as unsafe. The drop-in's main (bin/caffeinate2.rs)
+# also makes the one unsafe call to sys::dropin::launch_utility, whose fork contract only main
+# can prove, because only main knows everything that ran before it. The other tests call libc
+# or AppKit directly in their harnesses.
+
+caffeinate2-sys/src/clock.rs
+caffeinate2-sys/src/dropin.rs
+caffeinate2-sys/src/fs.rs
+caffeinate2-sys/src/install.rs
+caffeinate2-sys/src/iokit.rs
+caffeinate2-sys/src/kqueue.rs
+caffeinate2-sys/src/log.rs
+caffeinate2-sys/src/notify.rs
+caffeinate2-sys/src/proc.rs
+caffeinate2-sys/src/sha256.rs
+caffeinate2-sys/src/signal.rs
+caffeinate2-sys/src/signpost.rs
+caffeinate2-sys/src/socket.rs
+caffeinate2-sys/src/spawn.rs
+caffeinate2-sys/src/spi.rs
+caffeinate2-sys/src/sysctl.rs
+caffeinate2-sys/src/user.rs
+caffeinate2-sys/tests/panic_abort.rs
+caffeinate2-test-support/src/procfd.rs
+caffeinate2-test-support/src/pty.rs
+caffeinate2-tray/src/appkit/app.rs
+caffeinate2-tray/src/appkit/ffi.rs
+caffeinate2-tray/src/appkit/service.rs
+caffeinate2/src/bin/caff.rs
+caffeinate2/src/bin/caffeinate2.rs
+caffeinate2/tests/cli_lid_closed.rs
+caffeinate2/tests/differential.rs
+caffeinate2/tests/probe/main.rs
+libcaff/src/cf.rs
+libcaff/src/sys.rs

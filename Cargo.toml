@@ -1,137 +1,83 @@
-[package]
-name = "caffeinate2"
-version = "0.9.0"
+[workspace]
+resolver = "3"
+members = [
+    "crates/libcaff",
+    "crates/caffeinate2-sys",
+    "crates/caffeinate2-ipc",
+    "crates/caffeinate2-core",
+    "crates/caffeinate2",
+    "crates/caffeinate2-helper",
+    "crates/caffeinate2-tray",
+    "crates/caffeinate2-test-support",
+    "xtask",
+]
+
+[workspace.package]
+version = "1.0.0"                    # every package but libcaff and the test support
 edition = "2024"
-authors = ["Randomblock1 <randomblock1@pm.me>"]
-description = "Caffeinate MacOS utility with more options. Temporarily prevent your system from sleeping."
+rust-version = "1.99"                # the minor of rust-toolchain.toml's toolchain
 license = "MIT"
 repository = "https://github.com/randomblock1/caffeinate2"
-readme = "README.md"
-homepage = "https://randomblock1.com"
-keywords = ["macos", "utility", "caffeinate"]
-categories = ["command-line-utilities"]
-default-run = "caffeinate2"
+authors = ["Randomblock1 <randomblock1@pm.me>"]
 
-[dependencies]
-anyhow = "1.0"
-clap = { version = "4.5", features = ["derive", "wrap_help"] }
-jiff = "0.2"
-humantime = "2.3"
-libc = "0.2"
-nix = { version = "0.31", features = ["user", "event", "fs", "signal", "socket"] }
-signal-hook = "0.4"
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-thiserror = "2.0"
-toml = { version = "1.1", optional = true }
-tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-image = { version = "0.25", default-features = false, features = ["png"], optional = true }
-tray-icon = { version = "0.25", optional = true }
-muda = { version = "0.20", optional = true }
-block2 = { version = "0.6", optional = true }
+[workspace.dependencies]
+libcaff = { path = "crates/libcaff", version = "0.1.0" }
+caffeinate2-sys = { path = "crates/caffeinate2-sys", version = "=1.0.0" }
+caffeinate2-ipc = { path = "crates/caffeinate2-ipc", version = "=1.0.0" }
+caffeinate2-core = { path = "crates/caffeinate2-core", version = "=1.0.0" }
+caffeinate2-helper = { path = "crates/caffeinate2-helper" }                 # dev-dependency only
+caffeinate2-test-support = { path = "crates/caffeinate2-test-support" }     # dev-dependency only
+libc = "0.2.189"
+objc2 = "0.6.5"                      # 0.6.5 fixes the release-mode use-after-free (objc2 #861)
+objc2-core-foundation = { version = "0.3.2", default-features = false }
+objc2-io-kit = { version = "0.3.2", default-features = false }
+objc2-core-graphics = { version = "0.3.2", default-features = false }
+objc2-foundation = { version = "0.3.2", default-features = false }
+objc2-app-kit = { version = "0.3.2", default-features = false }
+objc2-service-management = { version = "0.3.2", default-features = false }
+objc2-user-notifications = { version = "0.3.2", default-features = false }
+block2 = "0.6.2"
+dispatch2 = { version = "0.3.1", default-features = false }
+toml_edit = { version = "0.25", default-features = false }
+toml = { version = "1.2.2", default-features = false, features = ["std", "serde", "parse", "preserve_order"] }   # config.toml, read with serde
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["std"] }
+tracing-oslog = "0.3.0"              # the helper, the tray and caff: the unified log
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+jiff = { version = "1.1.0", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }   # WHEN times and RFC 3339, in the local zone
+plist = { version = "1.10.5", default-features = false }   # launchd plists, written and read
+clap = { version = "4.6.1", default-features = false, features = ["std", "color", "help", "usage", "error-context", "suggestions", "derive"] }   # caff only; never the drop-in or the helper
+clap_complete = "4.6"                # xtask: shell completions
+clap_mangen = "0.2"                  # xtask: caff(1)
+proptest = "1.12"
+insta = "1"
+divan = "0.1.21"
+stateright = "0.31.0"               # dev-dependency of the helper: its ownership model check
 
-[target.'cfg(target_os = "macos")'.dependencies]
-libproc = "0.14"
-plist = "1"
-tracing-oslog = "0.3"
-objc2 = "0.6"
-objc2-core-foundation = "0.3.2"
-objc2-io-kit = "0.3"
-objc2-app-kit = { version = "0.3", optional = true, features = [
-    "NSApplication",
-    "NSEvent",
-    "NSGraphicsContext",
-    "NSWorkspace",
-    "NSRunningApplication",
-    # Program-picker window ("Wait for apps…"). NSImage is load-bearing:
-    # NSWorkspace::iconForFile: and NSRunningApplication::icon() are gated on it.
-    "NSWindow",
-    "NSPanel",
-    "NSOpenPanel",
-    # Tray-click dialog for an upgraded assertion (ignore / take over), with the
-    # app picker it shows when several apps are being upgraded at once.
-    "NSAlert",
-    "NSPopUpButton",
-    "NSView",
-    "NSControl",
-    "NSButton",
-    "NSTextField",
-    "NSSearchField",
-    "NSSegmentedControl",
-    "NSTableView",
-    "NSTableColumn",
-    "NSTableCellView",
-    "NSUserInterfaceItemIdentification",
-    "NSScrollView",
-    "NSStackView",
-    "NSImage",
-    "NSImageView",
-    # Picker accessibility: mark the decorative row icons as non-elements so
-    # VoiceOver doesn't announce an unlabeled image before every program name.
-    "NSAccessibilityProtocols",
-    "NSColor",
-    "NSCell",
-    "NSLayoutConstraint",
-    "NSLayoutAnchor",
-    "objc2-uniform-type-identifiers",
-] }
-objc2-uniform-type-identifiers = { version = "0.3.2", optional = true, default-features = false, features = [
-    "UTCoreTypes",
-    "UTType",
-] }
-objc2-foundation = { version = "0.3", optional = true, features = [
-    "NSString",
-    "NSArray",
-    "NSBundle",
-    "NSURL",
-    "NSDate",
-    "NSRunLoop",
-    # Drives the upgrade dialog from inside its own modal run loop (raise the
-    # panel, and end it on a shutdown signal rather than blocking the process).
-    "NSTimer",
-    "NSNotification",
-    "NSOperation",
-    "block2",
-] }
+[workspace.lints.rust]
+unsafe_code = "deny"                 # allowed per file, in crates/unsafe-allowlist.txt
+unsafe_op_in_unsafe_fn = "deny"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
 
-[lints.clippy]
-# Every unsafe block carries a `// SAFETY:` proof of its contract.
-undocumented_unsafe_blocks = "warn"
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"    # types are used by bare name, so one may repeat its module's
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+unnecessary_safety_comment = "deny"
+allow_attributes_without_reason = "deny"
+unnecessary_safety_doc = "deny"
+missing_safety_doc = "deny"
+dbg_macro = "deny"
+todo = "deny"
+exit = "warn"                        # process::exit only in bin mains
 
-[features]
-default = []
-helper-bin = []
-tray = [
-    "dep:toml",
-    "dep:image",
-    "dep:tray-icon",
-    "dep:muda",
-    "dep:block2",
-    "dep:objc2-app-kit",
-    "dep:objc2-uniform-type-identifiers",
-    "dep:objc2-foundation",
-]
-full = ["tray", "helper-bin"]
-
-[[bin]]
-name = "caffeinate2"
-path = "src/bin/caffeinate2.rs"
-
-[[bin]]
-name = "sleepdetect"
-path = "src/bin/sleepdetect.rs"
-
-[[bin]]
-name = "caffeinate2-tray"
-path = "src/bin/caffeinate2-tray.rs"
-required-features = ["tray"]
-
-[[bin]]
-name = "caffeinate2-helper"
-path = "src/bin/caffeinate2-helper.rs"
-required-features = ["helper-bin"]
-
-[dev-dependencies]
-proptest = "1.11.0"
-stateright = "0.31.0"
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+overflow-checks = true
+incremental = false

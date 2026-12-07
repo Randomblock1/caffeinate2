@@ -1,0 +1,25 @@
+[graph]
+targets = ["aarch64-apple-darwin"]
+exclude-dev = true
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "all"
+ignore = []
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true          # the unpublished, path-only dev-dependencies
+# AppKit, ServiceManagement and UserNotifications only in the menu bar app.
+deny = [
+    { crate = "objc2-app-kit", wrappers = ["caffeinate2-tray"] },
+    { crate = "objc2-service-management", wrappers = ["caffeinate2-tray"] },
+    { crate = "objc2-user-notifications", wrappers = ["caffeinate2-tray"] },
+]
+[licenses]
+version = 2
+allow = ["MIT", "Apache-2.0", "Zlib", "Unicode-3.0"]
+confidence-threshold = 0.9
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

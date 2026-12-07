@@ -1,0 +1,19 @@
+# Clippy configuration for the workspace. The lint levels are in Cargo.toml
+# ([workspace.lints.clippy]); this file only configures lints.
+
+# On macOS `Instant` is CLOCK_UPTIME_RAW, which stops while the Mac sleeps.
+# Read CLOCK_MONOTONIC_RAW (counts sleep) or CLOCK_UPTIME_RAW explicitly through
+# `caffeinate2::sys::clock`.
+disallowed-types = [
+    { path = "std::time::Instant", reason = "stops during sleep on macOS; use caffeinate2::sys::clock" },
+]
+
+# libcaff denies unwrap/expect/panic/print (crates/libcaff/src/lib.rs); its
+# unit tests may still use them.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+
+# Proper names that `clippy::doc_markdown` would otherwise want in backticks.
+doc-valid-idents = ["IOKit", "AppKit", "IORegistry", "CoreFoundation", "CommonCrypto", "VoiceOver", ".."]
