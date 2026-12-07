@@ -1,0 +1,48 @@
+[package]
+name = "caffeinate2"
+version.workspace = true
+description = "Drop-in replacement for macOS caffeinate, and caff: keep a Mac awake, even with its lid closed"
+keywords = ["macos", "caffeinate", "sleep", "cli"]
+categories = ["command-line-utilities", "os::macos-apis"]
+readme = "README.md"
+default-run = "caffeinate2"
+include = ["src/**/*.rs", "README.md", "LICENSE.txt", "Cargo.toml"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+# The probe is the utility the drop-in and caff tests launch; it is `no_main` so it sees the
+# signal dispositions it inherited (Rust's own main ignores SIGPIPE). Every other file in tests/
+# is discovered as usual.
+[[test]]
+name = "probe"
+path = "tests/probe/main.rs"
+harness = false
+
+[target.'cfg(target_os = "macos")'.dependencies]
+caffeinate2-sys.workspace = true
+caffeinate2-ipc.workspace = true
+caffeinate2-core.workspace = true
+libcaff.workspace = true
+libc.workspace = true
+clap.workspace = true                # caff's parser; the drop-in never reaches it, so LTO drops it
+jiff.workspace = true                # caff list's times
+serde.workspace = true               # caff's session records
+serde_json.workspace = true
+tracing-subscriber = { workspace = true, features = ["fmt"] }
+tracing-oslog.workspace = true       # caff's category `cli`; the drop-in never reaches it
+
+[dev-dependencies]
+caffeinate2-helper.workspace = true  # cli_lid_closed and cli_status run the daemon in-process
+caffeinate2-test-support.workspace = true
+divan.workspace = true
+
+# Spawns the built drop-in: `cargo bench -p caffeinate2`.
+[[bench]]
+name = "dropin_startup"
+harness = false
+
+[lints]
+workspace = true
