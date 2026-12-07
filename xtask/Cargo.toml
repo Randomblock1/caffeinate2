@@ -1,0 +1,17 @@
+[package]
+name = "xtask"
+version = "0.0.0"
+description = "Build-time tasks: caff's shell completions and man page"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+caffeinate2 = { path = "../crates/caffeinate2" }
+clap.workspace = true
+clap_complete.workspace = true
+clap_mangen.workspace = true
+
+[lints]
+workspace = true
