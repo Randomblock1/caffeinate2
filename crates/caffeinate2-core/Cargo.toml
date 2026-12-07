@@ -1,0 +1,39 @@
+[package]
+name = "caffeinate2-core"
+version.workspace = true
+description = "Internal crate of caffeinate2: the domain code caff and the menu bar app share. No API stability"
+keywords = ["macos", "caffeinate"]
+categories = ["os::macos-apis"]
+include = ["src/**/*.rs", "LICENSE.txt", "Cargo.toml"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[package.metadata.docs.rs]
+default-target = "aarch64-apple-darwin"
+targets = []
+
+[target.'cfg(target_os = "macos")'.dependencies]
+caffeinate2-sys.workspace = true
+caffeinate2-ipc.workspace = true
+libcaff.workspace = true
+libc.workspace = true
+plist.workspace = true
+jiff.workspace = true
+toml_edit = { workspace = true, features = ["parse", "display"] }
+toml.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+divan.workspace = true
+
+[[bench]]
+name = "attribution"
+harness = false
+
+[lints]
+workspace = true
