@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-22T10:00:00.250-06:00",
+  "caffeinate2": {
+    "version": "1.0.0"
+  },
+  "system": {
+    "sleep_disabled": false,
+    "sleep_disabled_by": null,
+    "lid": null,
+    "power": {
+      "source": null,
+      "battery_percent": null
+    },
+    "thermal": null,
+    "prevented": {
+      "idle_system_sleep": false,
+      "display_sleep": false,
+      "system_sleep": false,
+      "disk_idle": false,
+      "user_active": false
+    }
+  },
+  "assertions": [],
+  "helper": {
+    "state": "not_installed",
+    "build": null,
+    "protocol": null,
+    "error": null,
+    "unsupported": false,
+    "stranded": false,
+    "holds": null
+  },
+  "menu_bar": {
+    "running": false,
+    "pid": null,
+    "login_item": "off",
+    "app_login_item": null
+  },
+  "config": {
+    "path": "/Users/ann/Library/Caches/com.randomblock1.caffeinate2.dev/tray/config.toml",
+    "error": "line 1: unclosed table, expected `]`",
+    "exists": true,
+    "warnings": [],
+    "lid_closed": {
+      "battery_floor": 15,
+      "sleep_when_hot": true,
+      "resume": true,
+      "defaulted": [
+        "battery_floor",
+        "sleep_when_hot",
+        "resume"
+      ]
+    }
+  }
+}
