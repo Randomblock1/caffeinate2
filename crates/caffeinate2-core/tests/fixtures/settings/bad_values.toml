@@ -1,0 +1,10 @@
+recent = "45m"
+
+[options]
+screen_on = "yes"
+lid_closed = true
+
+[lid_closed]
+battery_floor = 0
+sleep_when_hot = false
+resume = 1

@@ -1,0 +1,9 @@
+ignored_apps = ["Slack"]
+theme = "dark"
+
+[options]
+screen_on = true
+colour = "red"
+
+[mystery]
+x = 1

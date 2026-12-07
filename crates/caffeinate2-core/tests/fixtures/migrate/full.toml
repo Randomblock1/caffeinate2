@@ -1,0 +1,23 @@
+version = 3
+modes = [
+    "display",
+    "system_on_ac",
+    "entirely",
+]
+time_limit_secs = 3600
+upgrade_external = true
+ignored_apps = [
+    "Slack",
+    "zoom.us",
+    "claude",
+]
+
+[[wait_for_apps]]
+kind = "bundle"
+bundle_id = "com.apple.Safari"
+name = "Safari"
+
+[[wait_for_apps]]
+kind = "executable"
+path = "/opt/homebrew/bin/ffmpeg"
+name = "ffmpeg"

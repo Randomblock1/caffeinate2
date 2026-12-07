@@ -1,0 +1,28 @@
+# My settings, edited by hand.
+recent = ["45m", "1h30m"]   # managed by the menu
+
+[options]
+screen_on = true
+lid_closed = true      # for the agents
+screen_unlocked = false
+plugged_in_only = true
+disks = false
+click_stops_programs = true
+left_click_opens_menu = true
+
+[watch]
+enabled = true
+
+[lid_closed]
+battery_floor = 30
+sleep_when_hot = false
+resume = true
+
+[[watch.ignore]]
+program = "app:com.tinyspeck.slackmacgap"
+name = "Slack"
+until = "always"
+
+[[watch.ignore]]
+program = "cmd:claude"
+until = "2026-11-21T21:30:00-06:00"

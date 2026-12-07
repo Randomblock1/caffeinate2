@@ -1,0 +1,6 @@
+version = 1
+modes = ["entirely"]
+upgrade_external = true
+time_limit_secs = 0
+wait_for_apps = []
+ignored_apps = ["Slack"]

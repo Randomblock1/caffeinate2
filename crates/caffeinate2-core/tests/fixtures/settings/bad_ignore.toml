@@ -1,0 +1,20 @@
+[[watch.ignore]]
+program = "Slack"
+until = "always"
+
+[[watch.ignore]]
+program = "cmd:claude"
+until = "tomorrow"
+
+[[watch.ignore]]
+program = "cmd:make"
+
+[[watch.ignore]]
+program = "cmd:node"
+until = 2026-11-21T21:30:00
+note = "local time, no offset"
+
+[[watch.ignore]]
+program = "app:com.spotify.client"
+name = 7
+until = 2026-11-21T21:30:00-06:00
