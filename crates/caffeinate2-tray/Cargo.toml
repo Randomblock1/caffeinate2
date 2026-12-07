@@ -1,0 +1,58 @@
+[package]
+name = "caffeinate2-tray"
+version.workspace = true
+description = "The menu bar app of caffeinate2: keep a Mac awake from the menu bar"
+keywords = ["macos", "caffeinate", "sleep", "menubar"]
+categories = ["os::macos-apis"]
+include = ["src/**/*.rs", "src/snapshots/*", "LICENSE.txt", "Cargo.toml"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "caffeinate2-tray"
+path = "src/main.rs"
+doc = false
+
+# The renderer test runs AppKit on the process's main thread, so it brings its own main.
+[[test]]
+name = "tray_render"
+path = "tests/tray_render.rs"
+harness = false
+
+[target.'cfg(target_os = "macos")'.dependencies]
+caffeinate2-sys.workspace = true
+caffeinate2-ipc.workspace = true
+caffeinate2-core.workspace = true
+libcaff.workspace = true
+jiff.workspace = true
+libc.workspace = true
+objc2.workspace = true
+objc2-foundation = { workspace = true, features = ["std", "block2", "NSArray", "NSBundle", "NSData", "NSDate",
+    "NSError", "NSGeometry", "NSNotification", "NSDictionary", "NSValue", "NSDateFormatter", "NSFormatter", "NSLocale", "NSProcessInfo", "NSRunLoop", "NSString", "NSTimer", "NSURL"] }   # what src/appkit uses
+objc2-service-management = { workspace = true, features = ["std", "SMAppService", "objc2", "objc2-foundation"] }   # src/appkit/service.rs
+objc2-user-notifications = { workspace = true, features = ["std", "block2", "bitflags", "UNUserNotificationCenter",
+    "UNNotificationRequest", "UNNotificationContent", "UNNotificationTrigger"] }   # src/appkit/notify.rs
+objc2-app-kit = { workspace = true, features = ["std", "block2", "objc2-core-foundation", "objc2-core-graphics", "NSApplication",
+    "NSResponder", "NSRunningApplication", "NSStatusBar", "NSStatusItem", "NSStatusBarButton", "NSButton",
+    "NSCell", "NSControl", "NSView", "NSWindow", "NSMenu", "NSMenuItem", "NSImage", "NSEvent", "NSWorkspace",
+    "NSPopover", "NSViewController", "NSTextField", "NSColor", "NSAccessibilityCustomAction",
+    "NSAccessibilityProtocols", "NSAccessibilityConstants", "NSUserInterfaceItemIdentification",
+    "NSBezierPath", "NSBitmapImageRep", "NSImageRep", "NSGraphics", "NSGraphicsContext", "NSAppearance", "NSStackView", "NSLayoutConstraint", "NSLayoutAnchor",
+    "NSUserInterfaceLayout", "NSText", "NSParagraphStyle", "NSButtonCell", "NSActionCell", "NSPasteboard", "NSPanel", "NSFont"] }   # what src/appkit uses
+objc2-core-graphics = { workspace = true, features = ["std", "CGImage"] }   # app icons drawn off the main thread
+block2.workspace = true
+dispatch2 = { workspace = true, features = ["std", "objc2", "block2"] }
+toml_edit = { workspace = true, features = ["parse", "display"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["registry"] }
+tracing-oslog.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+insta.workspace = true               # view snapshots
+
+[lints]
+workspace = true
