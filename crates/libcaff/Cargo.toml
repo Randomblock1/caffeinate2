@@ -1,0 +1,37 @@
+[package]
+name = "libcaff"
+version = "0.1.0"
+description = "macOS power assertions: keep the Mac awake, and see what else is keeping it awake"
+keywords = ["macos", "sleep", "caffeinate", "iokit", "power"]
+categories = ["os::macos-apis", "api-bindings"]
+readme = "README.md"
+include = ["src/**/*.rs", "examples/*.rs", "README.md", "LICENSE.txt", "Cargo.toml"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[package.metadata.docs.rs]
+default-target = "aarch64-apple-darwin"
+targets = []          # only the default target
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc.workspace = true                  # proc_pidinfo, proc_pidpath, proc_bsdinfo, proc_bsdshortinfo
+objc2-core-foundation = { workspace = true, features = [
+    "std", "CFString", "CFDictionary", "CFNumber", "CFArray", "CFDate", "CFBundle", "CFURL"] }
+objc2-io-kit = { workspace = true, features = ["std", "libc", "pwr_mgt"] }
+
+[features]
+# Internal: lets benches/snapshot.rs decode a built dictionary. Not part of the API.
+__bench = []
+
+[dev-dependencies]
+divan.workspace = true
+
+[[bench]]
+name = "snapshot"
+harness = false
+
+[lints]
+workspace = true
