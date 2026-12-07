@@ -1,0 +1,36 @@
+[package]
+name = "caffeinate2-sys"
+version.workspace = true
+description = "Internal crate of caffeinate2: its POSIX and Darwin FFI. No API stability; use libcaff"
+keywords = ["macos", "caffeinate"]
+categories = ["os::macos-apis"]
+include = ["src/**/*.rs", "LICENSE.txt", "Cargo.toml"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[package.metadata.docs.rs]
+default-target = "aarch64-apple-darwin"
+targets = []
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libcaff.workspace = true
+libc.workspace = true
+objc2-core-foundation = { workspace = true, features = ["std", "CFString", "CFDictionary", "CFNumber", "CFArray"] }
+objc2-io-kit = { workspace = true, features = ["std", "libc", "pwr_mgt", "ps"] }
+
+[dev-dependencies]
+divan.workspace = true
+
+[[bench]]
+name = "close_from"
+harness = false
+
+[features]
+# os_signpost intervals always on (sys::signpost); without it, CAFF_PROFILE=1 turns them on.
+signpost = []
+
+[lints]
+workspace = true
