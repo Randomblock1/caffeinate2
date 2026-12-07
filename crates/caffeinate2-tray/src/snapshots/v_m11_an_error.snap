@@ -1,8 +1,9 @@
 ---
 source: crates/caffeinate2-tray/src/core/tests/view.rs
+assertion_line: 20
 expression: text
 ---
-icon: cup-filled + red dot
+icon: cup-filled-bar + red dot
 title: ""
 tooltip: caffeinate2: Keeping your Mac awake. Needs attention. Click to stop
 

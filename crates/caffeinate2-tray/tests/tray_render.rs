@@ -616,40 +616,26 @@ fn drawn(image: &NSImage, scale: u32, appearance: &str) -> Retained<NSBitmapImag
     .expect("a bitmap")
 }
 
-/// S-9: every icon state renders at 1×, 2× and 3× (the cup filled only while awake, the dot
-/// coloured), and the unbadged ones are templates of exactly those bitmaps. With `CAFF_ICON_DIR`
+/// S-9: every icon state renders at 1×, 2× and 3× (the cup filled only while awake, the bar only
+/// with your session, the dot coloured), and the unbadged ones are templates of exactly those bitmaps. With `CAFF_ICON_DIR`
 /// set, each state's 2× rendering is written there as a PNG to look at.
 fn s9_icons_render_at_every_scale(_mtm: MainThreadMarker) {
     let out = std::env::var_os("CAFF_ICON_DIR").map(PathBuf::from);
+    let icon = |awake, session, badge| Icon {
+        awake,
+        session,
+        badge,
+    };
     let states = [
+        ("idle", icon(false, false, None)),
+        ("awake", icon(true, false, None)),
+        ("awake-warning", icon(true, false, Some(Badge::Attention))),
+        ("session", icon(true, true, None)),
         (
-            "idle",
-            Icon {
-                awake: false,
-                badge: None,
-            },
+            "idle-session-warning",
+            icon(false, true, Some(Badge::Attention)),
         ),
-        (
-            "awake",
-            Icon {
-                awake: true,
-                badge: None,
-            },
-        ),
-        (
-            "awake-warning",
-            Icon {
-                awake: true,
-                badge: Some(Badge::Attention),
-            },
-        ),
-        (
-            "idle-warning",
-            Icon {
-                awake: false,
-                badge: Some(Badge::Alert),
-            },
-        ),
+        ("idle-warning", icon(false, false, Some(Badge::Alert))),
     ];
     for (name, icon) in states {
         let image = icon::image(icon);
@@ -676,6 +662,14 @@ fn s9_icons_render_at_every_scale(_mtm: MainThreadMarker) {
                 body > 0.7,
                 icon.awake,
                 "S-9 {name} @{scale}x: body alpha {body}"
+            );
+            // The middle of the bar (7.5 pt from the left, 16.3 pt from the top): only with
+            // your session.
+            let (bar, _) = pixel(&rep, (px(75), px(163)));
+            assert_eq!(
+                bar > 0.5,
+                icon.session,
+                "S-9 {name} @{scale}x: bar alpha {bar}"
             );
             // The rim's left edge is drawn in every state.
             let (rim, _) = pixel(&rep, (px(39), px(107)));

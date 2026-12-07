@@ -38,11 +38,13 @@ pub struct Button {
 }
 
 /// The menu bar icon: an outline cup while the Mac sleeps normally, a filled one while it is kept
-/// awake, by your session or by Lid-Closed Mode alike (the header and tooltip say which), and a
-/// coloured dot when something needs attention.
+/// awake, by your session or by Lid-Closed Mode alike (the header and tooltip say which), a bar
+/// under the cup while your own session runs, and a coloured dot when something needs attention.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Icon {
     pub awake: bool,
+    /// Your own session (Keep Awake) runs: the bar under the cup.
+    pub session: bool,
     pub badge: Option<Badge>,
 }
 
@@ -235,6 +237,7 @@ fn button_of(m: &Model, now: Now, header: &str, badge: Option<Badge>) -> Button 
     Button {
         icon: Icon {
             awake: super::awake(m),
+            session: m.session.is_some(),
             badge,
         },
         title: countdown(m, now),

@@ -1,5 +1,6 @@
 //! The menu bar icon, drawn as vector paths: the cup of `icons/cup-outline.svg` and
-//! `icons/cup-filled.svg` on an 18 pt canvas, and the warning dot.
+//! `icons/cup-filled.svg` on an 18 pt canvas, the bar under it of `icons/cup-*-bar.svg` while
+//! your own session runs, and the warning dot.
 //!
 //! Without a dot the icon is a template image of bitmaps rendered once, at 1×, 2× and 3×, so
 //! AppKit picks the sharpest for the screen and tints it for light, dark, tinted and Increase
@@ -61,7 +62,7 @@ pub fn image(icon: Icon) -> Retained<NSImage> {
         None => {
             let image = NSImage::initWithSize(NSImage::alloc(), size);
             for scale in SCALES {
-                if let Some(rep) = render(scale, |_| cup(icon.awake, &NSColor::blackColor())) {
+                if let Some(rep) = render(scale, |_| cup(icon, &NSColor::blackColor())) {
                     image.addRepresentation(&rep);
                 }
             }
@@ -70,15 +71,14 @@ pub fn image(icon: Icon) -> Retained<NSImage> {
             image
         }
         Some(badge) => {
-            let awake = icon.awake;
             let draw = RcBlock::new(move |_: NSRect| {
-                cup(awake, &NSColor::labelColor());
+                cup(icon, &NSColor::labelColor());
                 dot(badge);
                 Bool::YES
             });
             // AppKit copies the block and may call it on any thread whenever it draws the image,
-            // at the scale and in the appearance it draws in. It captures only two `Copy`
-            // values, and drawing paths in the current context is safe on any thread (Apple,
+            // at the scale and in the appearance it draws in. It captures only `Copy` values,
+            // and drawing paths in the current context is safe on any thread (Apple,
             // Thread Safety Summary).
             NSImage::imageWithSize_flipped_drawingHandler(size, false, &draw)
         }
@@ -120,8 +120,9 @@ fn quad(path: &NSBezierPath, control: (f64, f64), to: (f64, f64)) {
     path.curveToPoint_controlPoint(at(to.0, to.1), at(control.0, control.1));
 }
 
-/// Draws the cup in `colour`: its body outlined, or filled with two wisps of steam above it.
-pub fn cup(awake: bool, colour: &NSColor) {
+/// Draws the cup in `colour`: its body outlined, or filled with two wisps of steam above it while
+/// awake, with the bar under it while your session runs.
+pub fn cup(icon: Icon, colour: &NSColor) {
     colour.set();
     // `M 44,142 Q 44,124 62,124 H 146 Q 164,124 164,142 V 196 Q 164,226 134,226 H 74
     // Q 44,226 44,196 Z`
@@ -148,13 +149,19 @@ pub fn cup(awake: bool, colour: &NSColor) {
         -angle,
         true,
     );
-    for path in [&body, &handle] {
+    // `M 44,262 H 164`: the bar, below the cup.
+    let bar = NSBezierPath::bezierPath();
+    if icon.session {
+        bar.moveToPoint(at(44.0, 262.0));
+        bar.lineToPoint(at(164.0, 262.0));
+    }
+    for path in [&body, &handle, &bar] {
         path.setLineWidth(len(20.0));
         path.setLineJoinStyle(NSLineJoinStyle::Round);
         path.setLineCapStyle(NSLineCapStyle::Round);
         path.stroke();
     }
-    if !awake {
+    if !icon.awake {
         return;
     }
     body.fill();

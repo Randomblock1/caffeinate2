@@ -173,10 +173,11 @@ pub(super) fn run(m: &mut Model, e: Event, now: Now) {
 
 /// The view as a text mockup, with the submenus of the rows in `expand` drawn below their row.
 pub(super) fn render(v: &View, expand: &[&str]) -> String {
-    let image = if v.icon.awake {
-        "cup-filled"
-    } else {
-        "cup-outline"
+    let image = match (v.icon.awake, v.icon.session) {
+        (true, false) => "cup-filled",
+        (false, false) => "cup-outline",
+        (true, true) => "cup-filled-bar",
+        (false, true) => "cup-outline-bar",
     };
     let badge = match v.icon.badge {
         None => "",

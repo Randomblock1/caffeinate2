@@ -334,8 +334,9 @@ Open caffeinate2.app, or run `caffeinate2-tray` (it stays in the terminal it was
 Only one runs at a time.
 
 **The icon** is an outline cup while the Mac sleeps normally and a filled cup while it is kept
-awake: by your session, by any Lid-Closed Mode hold, or because sleep is turned off. Lid-Closed
-Mode looks the same; the menu's first line and the tooltip say which. A dot means a problem row
+awake: by your session, by any Lid-Closed Mode hold, or because sleep is turned off. A bar under
+the cup means your own session (Keep Awake) runs. Lid-Closed Mode looks the same; the menu's
+first line and the tooltip say which. A dot means a problem row
 in the menu: amber for something to set up or a limit that stopped Lid-Closed Mode, red for a
 failure or sleep turned off with no caffeinate2 hold needing it. A timed session shows its time
 left beside the icon (`42m`, `1h 29m`).
