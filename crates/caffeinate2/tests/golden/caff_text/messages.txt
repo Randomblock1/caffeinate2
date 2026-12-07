@@ -1,0 +1,58 @@
+[E-110]
+caff: no process with ID 4242
+[E-111]
+caff: could not prevent sleep: PreventUserIdleSystemSleep assertion failed (kIOReturnNotPrivileged 0xe00002c1)
+[E-126]
+caff: /etc/hosts: Permission denied
+[E-127]
+caff: mkae: command not found
+[E-127b]
+caff: 1hr30: command not found
+caff: if '1hr30' was meant as a duration, durations look like 90, 10m or 1h30m
+[E-130]
+caff: Lid-Closed Mode (-e) needs the caffeinate2 helper, which is not installed.
+caff: install it once with: caff helper install
+[E-131]
+caff: the caffeinate2 helper is installed but not running. It may be switched off in System Settings > General > Login Items & Extensions.
+[E-132]
+caff: Lid-Closed Mode is only available to administrator accounts.
+[E-133]
+caff: the caffeinate2 helper did not answer (timed out). Reinstall it with: caff helper install
+[E-134]
+caff: the installed helper does not match this caff. Update it with: caff helper install
+[E-134]
+caff: the installed helper speaks protocol 2, but this caff needs protocol 3. Update it with: caff helper install
+[E-136]
+caff: the caffeinate2 helper could not read the sleep setting just now; try again.
+[E-137]
+caff: Lid-Closed Mode is not available: this version of macOS doesn't let the caffeinate2 helper turn sleep off. Remove the helper with: caff helper uninstall
+[E-140]
+caff: Lid-Closed Mode cannot start: the battery is at 14% (limit 15%) and not charging.
+[E-140]
+caff: Lid-Closed Mode cannot start: the Mac is too hot.
+[E-160]
+caff: needs macOS 15 or later
+[W-01]
+caff: Lid-Closed Mode stopped: the battery reached 15%.
+[W-01]
+caff: Lid-Closed Mode stopped: the Mac got too hot.
+[W-02]
+caff: Lid-Closed Mode stopped: sleep was turned back on with pmset.
+[W-03]
+caff: Lid-Closed Mode stopped: the helper went away and did not come back.
+[W-04]
+caff: /x/config.toml: lid_closed.battery_floor: expected 1 to 100 or "off"; using the default.
+[W-05]
+caff: Lid-Closed Mode stopped: the helper failed (set-failed).
+[W-06]
+caff: /x/config.toml: line 3: invalid key; using the default Lid-Closed Mode limits.
+[N-01]
+caff: time limit reached; no longer keeping the Mac awake (make is still running).
+[N-02]
+caff: note: the installed helper is from a different build. Update it with: caff helper install
+[N-03]
+caff: Lid-Closed Mode paused: the battery is at 14% (limit 15%) and not charging. It will resume when that clears.
+[N-03]
+caff: Lid-Closed Mode paused: the Mac is too hot. It will resume when that clears.
+[N-04]
+caff: Lid-Closed Mode resumed.

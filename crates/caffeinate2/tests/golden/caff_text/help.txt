@@ -1,0 +1,55 @@
+Keep this Mac awake, even with its lid closed
+
+Usage: caff [OPTIONS] [WHEN] [--] [COMMAND [ARG]...]
+       caff <SUBCOMMAND> [OPTIONS]
+
+Subcommands:
+  status    Show what keeps this Mac awake
+  start     Keep the Mac awake in the background, detached from this terminal
+  stop      Stop background sessions
+  list      List background sessions
+  config    Show and change config.toml
+  helper    Install or remove the Lid-Closed Mode helper (asks for an administrator password)
+  menu-bar  Start, stop or restart the menu bar app, or start it at login
+
+Arguments:
+  [WHEN]...     How long to keep awake (see below)
+  [COMMAND]...  The command to keep the Mac awake for, and its arguments
+
+Options:
+      --config <PATH>       Use this settings file instead of config.toml (also CAFF_CONFIG)
+  -q, --quiet               Print only errors and warnings
+      --log-level <LEVEL>   Logging: off, error, warn (default), info, debug, trace (also RUST_LOG)
+      --instance-dir <DIR>  Use the development instance in DIR (also CAFF_INSTANCE_DIR)
+  -c, --shell               Run the command words as one /bin/sh -c script, joined by spaces
+  -h, --help                Print help
+  -V, --version             Print version
+
+Keep awake:
+  -i, --idle         Prevent idle sleep (the default)
+  -d, --display      Keep the display on
+  -m, --disk         Keep disks from idling
+  -s, --system       Prevent system sleep while on AC power
+  -u, --user-active  Act as if the user is active (keeps the display on and unlocked)
+  -e, --lid-closed   Lid-Closed Mode: keep running with the lid closed (needs the helper)
+
+Lid-Closed Mode limits (this run only):
+      --battery-floor <PCT|off>  On battery, stop at PCT percent or below (off: never)
+      --no-thermal-limit         Keep Lid-Closed Mode on when the Mac gets too hot
+      --resume                   Resume by itself once a limit clears (the default)
+      --no-resume                Stay stopped after a limit until started again
+
+Until:
+  -t, --timeout <WHEN>  Same as giving WHEN; takes one value, so quote one with spaces
+  -w, --wait <PID>      Stop when process PID exits
+
+WHEN is a duration (90, 45s, 10m, 1h30m, 2w, "1 hour 30 minutes") or a clock
+time (until 17:30, until 5pm). A bare number is seconds. With a command, caff
+keeps the Mac awake while it runs, for at most WHEN. To run a program whose
+name is a subcommand or looks like a duration, put -- before it.
+
+Lid-Closed Mode (-e) needs the helper (caff helper install). Its safety limits
+come from the [lid_closed] table of config.toml (caff config path; CAFF_CONFIG
+or --config name another file) unless overridden for the run.
+
+caffeinate2 is the drop-in for caffeinate(8).
