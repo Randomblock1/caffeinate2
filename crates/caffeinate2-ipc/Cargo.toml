@@ -1,0 +1,27 @@
+[package]
+name = "caffeinate2-ipc"
+version.workspace = true
+description = "Internal crate of caffeinate2: the helper's wire protocol and client. No API stability"
+keywords = ["macos", "caffeinate"]
+categories = ["os::macos-apis"]
+include = ["src/**/*.rs", "build.rs", "LICENSE.txt", "Cargo.toml"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[package.metadata.docs.rs]
+default-target = "aarch64-apple-darwin"
+targets = []
+
+[target.'cfg(target_os = "macos")'.dependencies]
+caffeinate2-sys.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+plist.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

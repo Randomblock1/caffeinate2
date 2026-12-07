@@ -1,0 +1,15 @@
+{"type":"acquire","hold":1,"spec":{"floor":15,"thermal":true,"resume":true}}
+{"type":"acquire","hold":2,"spec":{"deadline":3600,"floor":20,"thermal":true,"resume":true,"on_behalf_of":81734,"name":"Claude Code","program":"app:com.anthropic.claudefordesktop"}}
+{"type":"update","hold":2,"spec":{"deadline":3600,"floor":20,"thermal":true,"resume":true,"on_behalf_of":81734,"name":"Claude Code","program":"app:com.anthropic.claudefordesktop"}}
+{"type":"release","hold":1}
+{"type":"status"}
+{"type":"subscribe_status"}
+{"type":"hello","proto":3,"version":"1.0.0","build":"1.0.0+0123456789abcdef0123456789abcdef","instance":"prod"}
+{"type":"ok","hold":1}
+{"type":"state","hold":1,"paused":null}
+{"type":"state","hold":2,"paused":"battery"}
+{"type":"ended","hold":1,"reason":"deadline"}
+{"type":"ended","hold":2,"reason":"error:set-failed"}
+{"type":"error","hold":3,"code":3,"message":"battery"}
+{"type":"error","code":1,"message":"bad-request"}
+{"type":"status","sleep_disabled":true,"owned":true,"battery":{"percent":73},"draining":false,"thermal":"nominal","error":null,"holds":[{"id":3,"paused":null,"since":1763781600,"uid":501,"client_pid":33118,"pid":81734,"deadline":null,"floor":15,"thermal":true,"resume":false,"name":"Claude Code","program":"app:com.anthropic.claudefordesktop"},{"id":4,"paused":"battery","since":1763781900,"uid":501,"client_pid":40211,"pid":null,"deadline":1763785500,"floor":20,"thermal":true,"resume":true,"name":"make"}]}
