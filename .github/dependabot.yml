@@ -1,0 +1,8 @@
+# GitHub Actions only; cargo dependencies are moved by hand. Dependabot moves the SHA pins and
+# their tag comments together.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

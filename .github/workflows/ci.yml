@@ -1,0 +1,212 @@
+name: CI
+
+# Lint, test and check the workspace at the repo root.
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+# Actions are pinned to full commit SHAs (tag in the trailing comment).
+jobs:
+  lint:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Unsafe allowlist
+        run: scripts/check-unsafe.sh
+      - name: No Objective-C outside the tray, no clap or toml in the helper
+        run: scripts/check-deps.sh
+      - name: Docs
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps --locked --workspace
+
+  deny:
+    # Linux because the action is `using: "docker"`.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
+        with:
+          command: check advisories bans licenses sources
+          manifest-path: ./Cargo.toml
+
+  asan:
+    # AddressSanitizer over the FFI: the unit tests of libcaff and caffeinate2-sys. The sanitizer
+    # needs nightly; --target keeps its flags off build scripts. There is no UBSan job: rustc has
+    # no -Zsanitizer=undefined (UBSan instruments C and C++ only), and the C behind this FFI is
+    # Apple's own frameworks; the Rust side's undefined behaviour is what ASan and TSan can see.
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install nightly
+        run: rustup toolchain install nightly --profile minimal
+      - name: Unit tests under ASan
+        env:
+          RUSTFLAGS: -Zsanitizer=address
+        run: >-
+          cargo +nightly test --locked --target aarch64-apple-darwin
+          -p libcaff -p caffeinate2-sys --lib
+
+  tsan:
+    # ThreadSanitizer over the threaded code: caffeinate2-sys and the helper client, whose
+    # connection runs a reader thread beside its callers. TSan needs std rebuilt with it
+    # (-Zbuild-std), or std's own synchronisation reads as races.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install nightly
+        run: rustup toolchain install nightly --profile minimal --component rust-src
+      - name: Tests under TSan
+        env:
+          RUSTFLAGS: -Zsanitizer=thread
+          TSAN_OPTIONS: halt_on_error=1
+        run: >-
+          cargo +nightly test -Zbuild-std --locked --target aarch64-apple-darwin
+          -p caffeinate2-sys -p caffeinate2-ipc --lib --test client_connection
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Includes tray_render (harness = false): real NSMenus built from the reducer's views.
+      - name: Test
+        run: cargo test --workspace --locked
+      - name: Build bins (the tray on its own; see scripts/check-links.sh) and examples
+        run: |
+          cargo build --locked -p caffeinate2 -p caffeinate2-helper
+          cargo build --locked -p caffeinate2-tray
+          cargo build --workspace --locked --examples
+      - name: Link split
+        run: scripts/check-links.sh target/debug
+
+  package:
+    # The release path on every push: per-package release builds (fat LTO), the link and
+    # dependency checks on those binaries, the tarball with caffeinate2.app, and the Homebrew
+    # formula and cask rendered against its sha256.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build (the tray on its own; see scripts/check-links.sh)
+        run: |
+          cargo build --release --locked -p caffeinate2 -p caffeinate2-helper
+          cargo build --release --locked -p caffeinate2-tray
+      - name: Link split
+        run: scripts/check-links.sh target/release
+      - name: No clap or toml in the drop-in and the helper
+        run: scripts/check-deps.sh target/release
+      - name: Package
+        run: |
+          scripts/package-release.sh
+          tarball="$(ls dist/caffeinate2-v*-aarch64-apple-darwin.tar.gz)"
+          tar -tzvf "$tarball"
+          mkdir "$RUNNER_TEMP/unpacked"
+          tar -xzf "$tarball" -C "$RUNNER_TEMP/unpacked"
+          app="$(echo "$RUNNER_TEMP"/unpacked/*/caffeinate2.app)"
+          codesign --verify --strict --deep "$app"
+          plutil -lint "$app/Contents/Info.plist"
+      - name: Render the Homebrew formula and cask
+        run: |
+          version="$(cargo metadata --locked --no-deps --format-version 1 |
+            jq -r '.packages[] | select(.name == "caffeinate2") | .version')"
+          scripts/render-homebrew.sh "$version" \
+            "dist/caffeinate2-v$version-aarch64-apple-darwin.tar.gz.sha256" "$RUNNER_TEMP/tap"
+          cat "$RUNNER_TEMP/tap/Formula/caffeinate2.rb" "$RUNNER_TEMP/tap/Casks/caffeinate2-app.rb"
+
+  live:
+    # Creates real power assertions (≤ 10 s); root_e2e skips itself without its env var.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Live tests
+        run: cargo test --workspace --locked -- --ignored --test-threads=1
+
+  root-e2e:
+    # Installs the real helper and changes the sleep setting; hosted macOS runners have
+    # passwordless sudo. The rewrite-1.0 ref goes when that branch merges.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && (
+        github.ref == 'refs/heads/master' ||
+        github.ref == 'refs/heads/rewrite-1.0' ||
+        startsWith(github.ref, 'refs/tags/v')))
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Build (as the runner user; root never writes into target/)
+        run: |
+          cargo build --release --locked -p caffeinate2 -p caffeinate2-helper
+          bin="$(cargo test --release --locked --no-run -p caffeinate2-helper --test root_e2e --message-format=json |
+            jq -r 'select(.reason == "compiler-artifact" and .target.name == "root_e2e" and .profile.test) | .executable')"
+          test -x "$bin"
+          echo "ROOT_E2E_BIN=$bin" >> "$GITHUB_ENV"
+      - name: Root e2e
+        run: sudo CAFFEINATE2_ROOT_E2E=1 "$ROOT_E2E_BIN" --ignored --test-threads=1
+      - name: Uninstall the helper
+        if: always()
+        run: sudo target/release/caff helper uninstall
+      - name: Restore sleep
+        if: always()
+        run: sudo pmset -a disablesleep 0
