@@ -377,7 +377,8 @@ settings file errors (click to open the file).
 **App Watcher** (**Watch Active Apps**, off on a fresh install) gives every program of yours that
 keeps the Mac awake (an idle, display or system sleep assertion) its own Lid-Closed Mode hold,
 so Claude Code, `caffeinate -i` or a video keep running when the lid closes. System programs
-(other users', macOS daemons and agents, Apple's background apps) are left alone. A hold starts
+(other users', macOS daemons and agents, and the apps that ship with macOS such as Safari,
+Music and Siri) are left alone; Apple apps you install, such as Xcode, are yours. A hold starts
 only while the Mac is fully awake (lid open, an external display on power, or another
 caffeinate2 hold active), so a dark wake never turns sleep off; it lasts through a lid close and
 ends about 10 s after the program stops asserting. Each program has a row with **Ignore ▸ This

@@ -544,16 +544,11 @@ const SYSTEM_PREFIXES: [&str; 6] = [
     "/Library/Apple/",
     "/System/Volumes/Preboot/Cryptexes/",
 ];
-/// The folders users launch apps from, with `~/Applications` (from [`Viewer::home`]). An Apple
-/// `.app` directly in one is the user's (Safari, Music, Xcode); anywhere else it is an agent such as
-/// `AirPlayUIAgent` or `ControlCenter`. The Cryptexes folder is where Safari really lives.
-const APP_FOLDERS: [&str; 5] = [
-    "/Applications",
-    "/Applications/Utilities",
-    "/System/Applications",
-    "/System/Applications/Utilities",
-    "/System/Volumes/Preboot/Cryptexes/App/System/Applications",
-];
+/// The folders users install apps into, with `~/Applications` (from [`Viewer::home`]). An Apple
+/// `.app` directly in one is one the user installed (Xcode, Logic Pro); anywhere else it ships with
+/// macOS, which covers the bundled apps in `/System/Applications` and Safari's cryptex (Music,
+/// Siri, Safari) as well as agents such as `AirPlayUIAgent` and `ControlCenter`.
+const APP_FOLDERS: [&str; 2] = ["/Applications", "/Applications/Utilities"];
 
 fn attribute<P: Processes>(
     h: &Holder<'_>,
@@ -941,19 +936,38 @@ mod tests {
     }
 
     #[test]
-    fn r_a8_safari_from_its_cryptex() {
+    fn r_a8_apps_that_ship_with_macos_are_system() {
         let mut t = Table::with_shell();
-        let app = "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app";
-        t.add(
-            1500,
-            1,
-            UID,
-            &format!("{app}/Contents/MacOS/Safari"),
-            &["Safari"],
-        );
-        t.bundle(app, "com.apple.Safari");
-        let a = one(&t, 1500, None, "Video Playing");
-        watchable(&a, "app:com.apple.Safari", "Safari");
+        for (pid, app, exe, id) in [
+            (
+                1500,
+                "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app",
+                "Safari",
+                "com.apple.Safari",
+            ),
+            (
+                1501,
+                "/System/Applications/Siri AI.app",
+                "Siri AI",
+                "com.apple.campo",
+            ),
+            (
+                1502,
+                "/System/Applications/Music.app",
+                "Music",
+                "com.apple.Music",
+            ),
+            (
+                1503,
+                "/System/Applications/Utilities/Terminal.app",
+                "Terminal",
+                "com.apple.Terminal",
+            ),
+        ] {
+            t.add(pid, 1, UID, &format!("{app}/Contents/MacOS/{exe}"), &[exe]);
+            t.bundle(app, id);
+            assert!(one(&t, pid, None, "").system, "{app}");
+        }
     }
 
     #[test]
@@ -1085,7 +1099,7 @@ mod tests {
     }
 
     #[test]
-    fn system_rule_3_apple_apps_in_app_folders_are_not_system() {
+    fn system_rule_3_installed_apple_apps_are_not_system() {
         let mut t = Table::with_shell();
         t.add(
             42,
@@ -1099,12 +1113,12 @@ mod tests {
             43,
             1,
             UID,
-            "/System/Applications/Music.app/Contents/MacOS/Music",
-            &["Music"],
+            "/Applications/Logic Pro.app/Contents/MacOS/Logic Pro",
+            &["Logic Pro"],
         );
-        t.bundle("/System/Applications/Music.app", "com.apple.Music");
+        t.bundle("/Applications/Logic Pro.app", "com.apple.logic10");
         watchable(&one(&t, 42, None, ""), "app:com.apple.dt.Xcode", "Xcode");
-        watchable(&one(&t, 43, None, ""), "app:com.apple.Music", "Music");
+        watchable(&one(&t, 43, None, ""), "app:com.apple.logic10", "Logic Pro");
     }
 
     #[test]
