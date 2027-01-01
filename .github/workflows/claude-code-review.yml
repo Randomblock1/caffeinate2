@@ -2,8 +2,8 @@ name: Claude Code Review
 
 on:
   pull_request:
-    # One review per PR: the plugin stops if Claude has already commented, so
-    # running on later pushes would do nothing. Mention @claude to ask again.
+    # Review when a PR is opened or marked ready, not on every push: the plugin
+    # usually skips a PR Claude has commented on. Mention @claude to ask again.
     types: [opened, ready_for_review]
     # Optional: Only run on specific file changes
     # paths:
