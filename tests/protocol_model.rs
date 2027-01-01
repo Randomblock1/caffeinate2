@@ -921,8 +921,8 @@ impl Model for CrossProcess {
     }
 
     fn actions(&self, state: &Self::State, actions: &mut Vec<Self::Action>) {
-        for who in 0..CROSS_PROCS {
-            if state.pending[who] == ProcPending::None {
+        for (who, pending) in state.pending.iter().enumerate() {
+            if *pending == ProcPending::None {
                 let who = u8::try_from(who).unwrap();
                 actions.push(CrossAction::Hold(who));
                 actions.push(CrossAction::Release(who));
@@ -930,7 +930,7 @@ impl Model for CrossProcess {
                 actions.push(CrossAction::Status(who));
             } else {
                 let toggle_step = matches!(
-                    state.pending[who],
+                    pending,
                     ProcPending::HoldToggle { .. }
                         | ProcPending::ReleaseToggle { .. }
                         | ProcPending::StatusToggle { .. }
